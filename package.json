@@ -1,0 +1,142 @@
+{
+  "name": "prosemancer",
+  "displayName": "Prosemancer",
+  "description": "AI prose completions for fiction writing using local Ollama models",
+  "version": "0.0.1",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": ["Other"],
+  "activationEvents": ["onLanguage:markdown"],
+  "main": "./out/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "prosemancer.complete",
+        "title": "Prosemancer: Complete Prose",
+        "icon": "$(play)"
+      },
+      {
+        "command": "prosemancer.completeWithInstruction",
+        "title": "Prosemancer: Complete with Instruction",
+        "icon": "$(comment)"
+      },
+      {
+        "command": "prosemancer.rewrite",
+        "title": "Prosemancer: Rewrite Selection",
+        "icon": "$(replace)"
+      },
+      {
+        "command": "prosemancer.checkOllama",
+        "title": "Prosemancer: Check Ollama Connection"
+      }
+    ],
+    "menus": {
+      "editor/title": [
+        {
+          "command": "prosemancer.complete",
+          "when": "editorLangId == markdown",
+          "group": "navigation@1"
+        },
+        {
+          "command": "prosemancer.completeWithInstruction",
+          "when": "editorLangId == markdown",
+          "group": "navigation@2"
+        }
+      ],
+      "editor/context": [
+        {
+          "command": "prosemancer.complete",
+          "when": "editorLangId == markdown",
+          "group": "prosemancer@1"
+        },
+        {
+          "command": "prosemancer.completeWithInstruction",
+          "when": "editorLangId == markdown",
+          "group": "prosemancer@2"
+        },
+        {
+          "command": "prosemancer.rewrite",
+          "when": "editorLangId == markdown && editorHasSelection",
+          "group": "prosemancer@3"
+        }
+      ]
+    },
+    "keybindings": [
+      {
+        "command": "prosemancer.complete",
+        "key": "ctrl+shift+space",
+        "mac": "cmd+shift+space",
+        "when": "editorTextFocus && editorLangId == markdown"
+      },
+      {
+        "command": "prosemancer.completeWithInstruction",
+        "key": "ctrl+alt+space",
+        "mac": "cmd+alt+space",
+        "when": "editorTextFocus && editorLangId == markdown"
+      },
+      {
+        "command": "prosemancer.rewrite",
+        "key": "ctrl+shift+r",
+        "mac": "cmd+shift+r",
+        "when": "editorTextFocus && editorHasSelection && editorLangId == markdown"
+      }
+    ],
+    "configuration": {
+      "title": "Prosemancer",
+      "properties": {
+        "prosemancer.ollama.endpoint": {
+          "type": "string",
+          "default": "http://localhost:11434",
+          "description": "Ollama server URL"
+        },
+        "prosemancer.ollama.model": {
+          "type": "string",
+          "default": "mistral",
+          "description": "Ollama model to use for completions (e.g. mistral, llama3.1)"
+        },
+        "prosemancer.completion.mode": {
+          "type": "string",
+          "enum": ["command", "ghost", "both"],
+          "enumDescriptions": [
+            "Cmd+Shift+Space triggers completion and inserts at cursor",
+            "Ghost text appears automatically after 1.5s pause",
+            "Both modes enabled simultaneously"
+          ],
+          "default": "command",
+          "description": "How AI completions are triggered"
+        },
+        "prosemancer.completion.maxTokens": {
+          "type": "number",
+          "default": 300,
+          "minimum": 50,
+          "maximum": 2000,
+          "description": "Maximum tokens per completion"
+        },
+        "prosemancer.context.surroundingLines": {
+          "type": "number",
+          "default": 100,
+          "minimum": 10,
+          "maximum": 200,
+          "description": "Lines before cursor included as context"
+        },
+        "prosemancer.context.includeCanon": {
+          "type": "boolean",
+          "default": true,
+          "description": "Inject canon/ files into the system prompt for story context"
+        }
+      }
+    }
+  },
+  "scripts": {
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "package": "vsce package"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "@types/vscode": "^1.85.0",
+    "@vscode/vsce": "^2.24.0",
+    "typescript": "^5.3.0"
+  }
+}
